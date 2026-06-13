@@ -1,12 +1,8 @@
 
 
-use std::path::{Path, PathBuf};
+use std::path::{Path};
 use std::ops::Deref;
 
-pub enum ForF {
-    File(PathBuf),
-    Folder(PathBuf),
-}
 
 #[derive(Debug)]
 pub enum FileOrFolder {
@@ -47,12 +43,12 @@ impl Folder {
 
 impl Deref for File {
     type Target = Path;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target { self.0 }
 }
 
 impl Deref for Folder {
     type Target = Path;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target { self.0 }
 }
 
 impl Deref for FileOrFolder {
@@ -63,5 +59,5 @@ impl Deref for FileOrFolder {
 }
 
 
-impl AsRef<Path> for File { fn as_ref(&self) -> &Path { &self.0 } }
-impl AsRef<Path> for Folder { fn as_ref(&self) -> &Path { &self.0 } }
+impl AsRef<Path> for File { fn as_ref(&self) -> &Path { self.0 } }
+impl AsRef<Path> for Folder { fn as_ref(&self) -> &Path { self.0 } }

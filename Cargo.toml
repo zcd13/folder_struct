@@ -4,3 +4,4 @@ members = [
     "tools",
     "export",
 ]
+resolver = "3"

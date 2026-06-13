@@ -233,11 +233,11 @@ pub fn structure(item: TokenStream) -> TokenStream {
     let reinit = known.into_iter()
         .map(|(ident, pth)| {
             match mod_tents.iter().find(|f| f.name == ident).unwrap().file_folder {
-                FileFolder::File => (ident, folder_struct_tools::ForF::File(pth)),
-                FileFolder::Folder => (ident, folder_struct_tools::ForF::Folder(pth)),
+                FileFolder::File => (ident, ForF::File(pth)),
+                FileFolder::Folder => (ident, ForF::Folder(pth)),
             }
         })
-        .collect::<Vec<(Ident, folder_struct_tools::ForF)>>();
+        .collect::<Vec<(Ident, ForF)>>();
 
 
     let mut folders: Vec<TokenStream2> = vec![];
@@ -249,7 +249,7 @@ pub fn structure(item: TokenStream) -> TokenStream {
         .into_iter()
         .for_each(|(ident, p)| {
             match p {
-                folder_struct_tools::ForF::File(p) => {
+                ForF::File(p) => {
                     let path = p.as_path();
                     let bytes: &[u8] = unsafe { std::mem::transmute(path) };
                     let byte_tokens = bytes.iter().map(|&b| quote!(#b));
@@ -265,7 +265,7 @@ pub fn structure(item: TokenStream) -> TokenStream {
                     file_idents.push(ident);
                     // (r, ident)
                 },
-                folder_struct_tools::ForF::Folder(p) => {
+                ForF::Folder(p) => {
                     let path = p.as_path();
                     let bytes: &[u8] = unsafe { std::mem::transmute(path) };
                     let byte_tokens = bytes.iter().map(|&b| quote!(#b));
@@ -312,4 +312,7 @@ pub fn structure(item: TokenStream) -> TokenStream {
     .into()
 }
 
-
+enum ForF {
+    File(PathBuf),
+    Folder(PathBuf),
+}
