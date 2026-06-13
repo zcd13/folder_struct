@@ -249,41 +249,34 @@ pub fn structure(item: TokenStream) -> TokenStream {
     let mut files: Vec<TokenStream2> = vec![];
     let mut file_idents = vec![];
 
+    let mut set = |is_file: bool, p: PathBuf, ident: Ident| {
+        let path = p.as_path();
+        let bytes: &[u8] = unsafe { std::mem::transmute(path) };
+        let byte_tokens = bytes.iter().map(|&b| quote!(#b));
+        let ty = if is_file { format_ident!("File") } else { format_ident!("Folder") };
+        let r = quote! {
+            #vis const #ident: &'static #ty = unsafe {
+                & #ty (&*(&[#(#byte_tokens),*] as *const [u8] as *const std::path::Path))
+            };
+        };
+        if is_file {
+            files.push(r);
+            file_idents.push(ident);
+        } else {
+            folders.push(r);
+            folder_idents.push(ident);
+        }
+    };
+
     reinit
         .into_iter()
         .for_each(|(ident, p)| {
             match p {
                 ForF::File(p) => {
-                    let path = p.as_path();
-                    let bytes: &[u8] = unsafe { std::mem::transmute(path) };
-                    let byte_tokens = bytes.iter().map(|&b| quote!(#b));
-                    let cnt = format_ident!("{ident}_TEMP_BYTES");
-                    let r = quote! {
-                        const #cnt: &'static [u8] = &[#(#byte_tokens),*];
-                        #vis const #ident: &'static ::folder_struct_tools::File = unsafe {
-                            & ::folder_struct_tools::File(&*(#cnt as *const [u8] as *const std::path::Path))
-                        };
-                    };
-
-                    files.push(r);
-                    file_idents.push(ident);
-                    // (r, ident)
+                    set(true, p, ident);
                 },
                 ForF::Folder(p) => {
-                    let path = p.as_path();
-                    let bytes: &[u8] = unsafe { std::mem::transmute(path) };
-                    let byte_tokens = bytes.iter().map(|&b| quote!(#b));
-                    let cnt = format_ident!("{ident}_TEMP_BYTES");
-                    let r = quote! {
-                        const #cnt: &'static [u8] = &[#(#byte_tokens),*];
-                        #vis const #ident: &'static ::folder_struct_tools::Folder = unsafe {
-                            & ::folder_struct_tools::Folder(&*(#cnt as *const [u8] as *const std::path::Path))
-                        };
-                    };
-
-                    folders.push(r);
-                    folder_idents.push(ident);
-                    // (r, ident)
+                    set(false, p, ident);
                 }
             }
         });
@@ -296,16 +289,18 @@ pub fn structure(item: TokenStream) -> TokenStream {
 
     quote! {
         #vis mod #name {
+            use folder_struct::*;
+
             #(#folders)*
             #(#files)*
 
-            #vis const fn all_files() -> [&'static ::folder_struct_tools::File; #file_count] { [#(#file_idents , )*] }
-            #vis const fn all_folders() -> [&'static ::folder_struct_tools::Folder; #folder_count] { [#(#folder_idents , )*] }
+            #vis const fn all_files() -> [&'static File; #file_count] { [#(#file_idents , )*] }
+            #vis const fn all_folders() -> [&'static Folder; #folder_count] { [#(#folder_idents , )*] }
 
             /// function is not &'static
-            #vis fn all_paths() -> Vec<::folder_struct_tools::FileOrFolder> {
-                let mut a = all_files().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<::folder_struct_tools::FileOrFolder>>();
-                let b = all_folders().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<::folder_struct_tools::FileOrFolder>>();
+            #vis fn all_paths() -> Vec<FileOrFolder> {
+                let mut a = all_files().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<FileOrFolder>>();
+                let b = all_folders().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<FileOrFolder>>();
                 a.extend(b);
                 a
             }
