@@ -1,7 +1,0 @@
-[workspace]
-# 1. Define the members of your workspace
-members = [
-    "folder-struct-macros",
-    "folder-struct-tools",
-    "folder-struct",
-]

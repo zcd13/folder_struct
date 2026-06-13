@@ -13,6 +13,14 @@ pub enum FileOrFolder {
     File(&'static File),
     Folder(&'static Folder),
 }
+impl FileOrFolder {
+    pub const fn path(&self) -> &'static Path {
+        match self {
+            FileOrFolder::File(s) => { s.path() }
+            FileOrFolder::Folder(s) => { s.path() }
+        }
+    }
+}
 
 #[derive(Debug)]
 #[repr(transparent)]
@@ -21,6 +29,8 @@ impl File {
     pub const fn to_f_or_f(&'static self) -> FileOrFolder {
         FileOrFolder::File(self)
     }
+
+    pub const fn path(&self) -> &'static Path { self.0 }
 }
 
 #[derive(Debug)]
@@ -30,6 +40,8 @@ impl Folder {
     pub const fn to_f_or_f(&'static self) -> FileOrFolder {
         FileOrFolder::Folder(self)
     }
+
+    pub const fn path(&self) -> &'static Path { self.0 }
 }
 
 
@@ -46,10 +58,7 @@ impl Deref for Folder {
 impl Deref for FileOrFolder {
     type Target = Path;
     fn deref(&self) -> &Self::Target {
-        match &self {
-            FileOrFolder::File(f) => f.deref(),
-            FileOrFolder::Folder(f) => f.deref(),
-        }
+        self.path()
     }
 }
 
