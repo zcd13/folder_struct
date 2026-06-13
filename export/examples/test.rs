@@ -14,7 +14,8 @@ structure!(pub mod test {
 structure!(pub mod git {
     ROOT = ".git";
     HOOKS = ROOT+"hooks";
-    INFO = ROOT+"info";
+    INFO = HOOKS+"info";
+    BOOKS = HOOKS+"beans/tents/fen";
 
     LOGS = ROOT+"logs";
     LOG_REFS = LOGS+"refs";
@@ -32,13 +33,17 @@ structure!(pub mod git_refs {
 
 
 fn main() {
-    // let z = test::NEST;
-
-    // let mut a: Vec<FileOrFolder> = test::all_files().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<::folder_struct_tools::FileOrFolder>>();
-    // let b: Vec<FileOrFolder> = test::all_folders().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<::folder_struct_tools::FileOrFolder>>();
-    // a.extend(b);
-
     for p in test::all_paths() {
+        let p = p.path();
+        println!("{:?}", p);
+    }
+
+    for p in git::all_folders() {
+        let p = p.path();
+        println!("{:?}", p);
+    }
+
+    for p in git_refs::all_files() {
         let p = p.path();
         println!("{:?}", p);
     }

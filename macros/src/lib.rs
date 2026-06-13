@@ -98,7 +98,7 @@ impl Parse for Lines {
                     let _: Token![;] = input.parse()?;
                     break;
                 } else {
-                    col.push(input.parse()?)
+                    col.push(input.parse().expect("Missing semicolon ';'  "))
                 }
             }
 
@@ -180,7 +180,7 @@ pub fn structure(item: TokenStream) -> TokenStream {
     let mut known: HashMap<Ident, PathBuf> = HashMap::new();
 
     let mut resolved_indices: HashSet<Ident> = HashSet::new();
-    let mut upper_limit: usize = 1_000;
+    let upper_limit: usize = 1_000;
     let mut counter = 0;
     let len = mod_tents.len();
 
@@ -225,10 +225,14 @@ pub fn structure(item: TokenStream) -> TokenStream {
             break;
         }
         if !prog {
-            panic!("File structure is invalid and cannot be solved")
+            panic!("File structure is invalid and cannot be solved, make sure naming is correct and there are no circular dependency's")
         }
     }
 
+    // normalize for os
+    for path in known.values_mut() {
+        *path = path.components().collect();
+    }
 
     let reinit = known.into_iter()
         .map(|(ident, pth)| {
@@ -292,8 +296,6 @@ pub fn structure(item: TokenStream) -> TokenStream {
 
     quote! {
         #vis mod #name {
-            use std::ops::Deref;
-
             #(#folders)*
             #(#files)*
 
