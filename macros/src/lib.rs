@@ -70,8 +70,8 @@ impl Parse for ModTents {
 
         while !input.is_empty() {
             values.push(input.parse().expect("Failed to pass Ident or Str"));
-            if input.peek(Token![+]) {
-                let _: Token![+] = input.parse().expect("at +");
+            if input.peek(Token![/]) {
+                let _: Token![/] = input.parse().expect("at +");
             }
         }
 
@@ -284,9 +284,6 @@ pub fn structure(item: TokenStream) -> TokenStream {
     let folder_count = folders.len();
     let file_count = files.len();
 
-    // todo make all_paths with 'static
-    // let _ = folder_count + file_count;
-
     quote! {
         #vis mod #name {
             use folder_struct::*;
@@ -296,13 +293,11 @@ pub fn structure(item: TokenStream) -> TokenStream {
 
             #vis const fn all_files() -> [&'static File; #file_count] { [#(#file_idents , )*] }
             #vis const fn all_folders() -> [&'static Folder; #folder_count] { [#(#folder_idents , )*] }
-
-            /// function is not &'static
-            #vis fn all_paths() -> Vec<FileOrFolder> {
-                let mut a = all_files().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<FileOrFolder>>();
-                let b = all_folders().into_iter().map(|f| f.to_f_or_f()).collect::<Vec<FileOrFolder>>();
-                a.extend(b);
-                a
+            #vis const fn all_paths() -> &'static [FileOrFolder] {
+                &[
+                    #(FileOrFolder::File(#file_idents) , )*
+                    #(FileOrFolder::Folder(#folder_idents) , )*
+                ]
             }
         }
     }

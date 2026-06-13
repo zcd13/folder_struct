@@ -3,33 +3,33 @@ use folder_struct::*;
 
 structure!(pub mod test {
     ROOT = ".test";
-    NEST = ROOT + "this";
-    file: CAP = NEST + "and_then";
-    A = ROOT + B;
+    NEST = ROOT / "this";
+    file: CAP = NEST / "and_then";
+    A = ROOT / B;
     B = "Rest";
     ECT = "ect";
-    RECURSIVE = "bloop"+NEST+A+B+ECT+NEST+A+B+ECT;
+    RECURSIVE = "bloop"/NEST/A/B/ECT/NEST/A/B/ECT;
 });
 
 
 structure!(pub mod git {
     ROOT = ".git";
-    HOOKS = ROOT+"hooks";
-    INFO = HOOKS+"info";
-    BOOKS = HOOKS+"beans/tents/fen";
+    HOOKS = ROOT/"hooks";
+    INFO = HOOKS/"info";
+    BOOKS = HOOKS/"beans/tents/fen";
 
-    LOGS = ROOT+"logs";
-    LOG_REFS = LOGS+"refs";
-    file: LOG_HEAD = LOGS+"HEAD";
+    LOGS = ROOT/"logs";
+    LOG_REFS = LOGS/"refs";
+    file: LOG_HEAD = LOGS/"HEAD";
 });
 
 structure!(pub mod git_refs {
     HEADS = "heads";
-    SUB_HEADS = HEADS+"test/other";
-    file: HEADS_MASTER = SUB_HEADS+"master";
-    file: HEADS_SUBTREE = SUB_HEADS+"subtree-";
+    SUB_HEADS = HEADS/"test/other";
+    file: HEADS_MASTER = SUB_HEADS/"master";
+    file: HEADS_SUBTREE = SUB_HEADS/"subtree-";
 
-    REMOTES = SUB_HEADS+"remotes";
+    REMOTES = SUB_HEADS/"remotes";
     TAGS = "tags";
 });
 
@@ -48,11 +48,12 @@ fn main() {
         println!("{:?}", p);
     }
 
+
     {
         use git_refs::*;
 
         let root = env::temp_dir().join("folder_struct_test");
-        println!("{:?}", REMOTES.absolute(&root));
+        println!("{:#?}", REMOTES.absolute(&root));
 
         // create dir if !exist
         let _ = REMOTES.dir(&root).unwrap();
@@ -61,5 +62,7 @@ fn main() {
         fs::write(HEADS_MASTER.file_path(&root).unwrap(), b"bogus contents").unwrap();
 
         fs::remove_dir_all(&root).unwrap();
+
+        println!("Finished");
     }
 }

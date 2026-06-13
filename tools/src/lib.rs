@@ -1,7 +1,7 @@
 use std::{fs};
 use std::path::{Path, PathBuf};
 use std::ops::Deref;
-use anyhow::anyhow;
+use anyhow::{anyhow};
 
 #[derive(Debug)]
 pub enum FileOrFolder {
@@ -65,8 +65,13 @@ pub trait JointOps: AsRef<Path> {
 
     /// return absolute path from root ie, root="test" path="yes/no returns C://system/test/yes/no, or unix variant
     /// uses 'dunce::canonicalize' to strip bloat at the same time
+    /// creates the path if it doesn't exist
     fn absolute(&self, root: impl AsRef<Path>) -> anyhow::Result<PathBuf> {
-        Ok(dunce::canonicalize(root.as_ref().join(self.as_ref()))?)
+        let p = root.as_ref().join(self.as_ref());
+        if !p.exists() {
+            fs::create_dir_all(&p)?;
+        }
+        Ok(dunce::canonicalize(p)?)
     }
 }
 
