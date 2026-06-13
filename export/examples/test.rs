@@ -1,12 +1,13 @@
 use folder_struct::*;
 
 structure!(pub mod test {
-    ROOT = "";
+    ROOT = ".test";
     NEST = ROOT + "this";
     file: CAP = NEST + "and_then";
     A = ROOT + B;
     B = "Rest";
     ECT = "ect";
+    RECURSIVE = "bloop"+NEST+A+B+ECT+NEST+A+B+ECT;
 });
 
 
