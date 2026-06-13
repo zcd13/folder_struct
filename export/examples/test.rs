@@ -1,3 +1,4 @@
+use std::{env, fs};
 use folder_struct::*;
 
 structure!(pub mod test {
@@ -24,10 +25,11 @@ structure!(pub mod git {
 
 structure!(pub mod git_refs {
     HEADS = "heads";
-    file: HEADS_MASTER = HEADS+"master";
-    file: HEADS_SUBTREE = HEADS+"subtree-";
+    SUB_HEADS = HEADS+"test/other";
+    file: HEADS_MASTER = SUB_HEADS+"master";
+    file: HEADS_SUBTREE = SUB_HEADS+"subtree-";
 
-    REMOTES = "remotes";
+    REMOTES = SUB_HEADS+"remotes";
     TAGS = "tags";
 });
 
@@ -37,14 +39,27 @@ fn main() {
         let p = p.path();
         println!("{:?}", p);
     }
-
     for p in git::all_folders() {
         let p = p.path();
         println!("{:?}", p);
     }
-
     for p in git_refs::all_files() {
         let p = p.path();
         println!("{:?}", p);
+    }
+
+    {
+        use git_refs::*;
+
+        let root = env::temp_dir().join("folder_struct_test");
+        println!("{:?}", REMOTES.absolute(&root));
+
+        // create dir if !exist
+        let _ = REMOTES.dir(&root).unwrap();
+
+        // create path up to HEADS_MASTER and create / overwrite
+        fs::write(HEADS_MASTER.file_path(&root).unwrap(), b"bogus contents").unwrap();
+
+        fs::remove_dir_all(&root).unwrap();
     }
 }
