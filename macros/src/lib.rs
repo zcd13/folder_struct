@@ -10,10 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use syn::parse::{Parse, ParseStream};
 use syn::token::Token;
-use syn::{parse2, parse_quote, Ident, ItemMod, LitStr, Token, Visibility};
-// use folder_struct_tools::*;
-
-// pub use folder_struct_tools::*;
+use syn::{parse2, Ident, ItemMod, LitStr, Token, Visibility};
 
 
 enum IdentOrStr {
@@ -143,7 +140,7 @@ pub fn structure(item: TokenStream) -> TokenStream {
     impl Parse for ModDef {
         fn parse(input: ParseStream) -> syn::Result<Self> {
             let vis: Visibility = input.parse()?;
-            let mod_token: Token![mod] = input.parse()?;
+            let _: Token![mod] = input.parse()?;
             let name: Ident = input.parse()?;
 
             let content;
@@ -289,7 +286,10 @@ pub fn structure(item: TokenStream) -> TokenStream {
 
     let folder_count = folders.len();
     let file_count = files.len();
-    let abs_count = folder_count + file_count;
+
+    // todo make all_paths with 'static
+    // let _ = folder_count + file_count;
+
     quote! {
         #vis mod #name {
             use std::ops::Deref;
