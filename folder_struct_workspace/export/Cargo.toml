@@ -1,0 +1,8 @@
+[package]
+name = "folder-struct"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+folder-struct-macros = { path = "../macros" }
+folder-struct-tools = { path = "../tools" }
